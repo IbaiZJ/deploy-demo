@@ -1,0 +1,2 @@
+# The scripts run in Linux containers and in Git Bash, so they need LF line endings
+* text=auto eol=lf

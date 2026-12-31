@@ -1,0 +1,12 @@
+# Local state of the environments
+.env
+.live
+.state
+.deployed-*
+probe*.log
+jar.txt
+
+# Router configuration written by the scripts. The one of ab-testing is written by hand, so it is kept
+blue-green/router/
+canary/router/
+rolling/router/
