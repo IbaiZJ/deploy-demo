@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # probe.sh [url] [requests] [delay-seconds]
 # Output per request:  <version> <host> <variant> <status>     ("<status>" alone = no answer, 000)
-# Ctrl+C stops the requests and shows the summary.
+# Ctrl+C (or kill) stops the requests and shows the summary.
 URL="${1:-http://localhost:8080/}"
 N="${2:-100}"
 DELAY="${3:-0.1}"
@@ -14,7 +14,7 @@ now() { local t="${EPOCHREALTIME/,/.}"; echo "${t%.*}${t#*.}"; }      # microsec
 LAST_ANSWER="" LAST_VERSION="" DOWN="" INTERRUPTIONS=()
 
 STOP=""
-trap 'STOP=yes' INT
+trap 'STOP=yes' INT TERM
 
 for _ in $(seq 1 "$N"); do
   LINE="$(curl -s -m 2 -w ' %{http_code}' "$URL" 2>/dev/null)"
