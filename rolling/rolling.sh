@@ -28,6 +28,15 @@ reload_router() {                              # graceful: running requests fini
   docker exec "$ROUTER" nginx -s reload > /dev/null 2>&1
 }
 
+wait_router() {                                # "docker run" returns before nginx listens, so wait for the first answer
+  for _ in $(seq 1 50); do
+    curl -fsS -m 1 -o /dev/null http://localhost:8080/ 2>/dev/null && return 0
+    sleep 0.2
+  done
+  echo "!! the router does not answer" >&2
+  exit 1
+}
+
 start_instance() {                             # start_instance <version> → prints the new container's name
   local name="app-$(printf '%04x' "$RANDOM")"
   docker run -d --name "$name" --network "$NET" "demo-app:$1" > /dev/null
@@ -47,6 +56,7 @@ init() {
   docker rm -f "$ROUTER" > /dev/null 2>&1 || true
   docker run -d --name "$ROUTER" --network "$NET" -p 8080:80 \
     -v "$HOST_DIR/router:/etc/nginx/conf.d:ro" nginx:1.27-alpine > /dev/null
+  wait_router
   echo "started $REPLICAS instances of $version behind http://localhost:8080"
 }
 
